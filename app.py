@@ -51,14 +51,14 @@ def obtener_prefijo_usuario():
 
 def obtener_url_base():
     try:
-        headers = st.context.headers
-        host = headers.get("host", "localhost:8501")
-        proto = headers.get("x-forwarded-proto", "http")
-        if "localhost" not in host and "127.0.0.1" not in host:
-            proto = "https"
-        return f"{proto}://{host}"
+        headers = {str(k).lower(): str(v) for k, v in st.context.headers.items()}
+        host = headers.get("x-forwarded-host") or headers.get("host") or ""
+        if host and "localhost" not in host and "127.0.0.1" not in host:
+            proto = headers.get("x-forwarded-proto", "https").split(",")[0].strip()
+            return f"{proto}://{host.split(',')[0].strip()}"
     except Exception:
-        return "http://localhost:8501"
+        pass
+    return "http://localhost:8501"
     
 def guardar_json(nombre_archivo, datos):
     prefijo = obtener_prefijo_usuario() if st.session_state.get("autenticado") and nombre_archivo != "usuarios.json" else "global"
