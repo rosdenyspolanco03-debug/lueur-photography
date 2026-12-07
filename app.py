@@ -972,7 +972,7 @@ def mostrar_modulo_galerias():
         st.markdown(f'<h2 class="main-title">{gal.get("nombre")}</h2>', unsafe_allow_html=True)
         st.markdown(f'<p style="color: #666;">ID: {gal.get("id")} &nbsp;•&nbsp; Estado: <strong>{gal.get("estado")}</strong> &nbsp;•&nbsp; <strong>{len(seleccionadas)} de {len(fotos_galeria)} fotografías seleccionadas</strong></p>', unsafe_allow_html=True)
         
-        host = "http://localhost:8501"
+        host = obtener_url_base()
         enlace = f"{host}/?galeria={gal.get('id')}&token={gal.get('token')}"
         st.info(f"**Enlace Privado para Cliente:**\n{enlace}")
         
