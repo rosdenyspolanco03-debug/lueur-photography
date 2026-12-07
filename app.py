@@ -106,20 +106,26 @@ def inicializar_datos():
 def cargar_css(autenticado, es_cliente=False):
     fondo_oscuro = not autenticado and not es_cliente
     
-    if fondo_oscuro:
-       posibles_fondos = [
-            os.path.join("recursos", "login_background.jpg"),
-            os.path.join("recursos", "login_background.jpeg"),
-            os.path.join("recursos", "login_background.png"),
-            "login_background.jpg",
-            "login_background.jpeg",
-            "login_background.png"
-        ]
-               if os.path.exists("recursos"):
-                 for f_name in os.listdir("recursos"):
-                   if f_name.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
-                    posibles_fondos.insert(0, os.path.join("recursos", f_name))
+ posibles_fondos = [
+        os.path.join("recursos", "login_background.jpg"),
+        os.path.join("recursos", "login_background.jpeg"),
+        os.path.join("recursos", "login_background.png"),
+        "login_background.jpg",
+        "login_background.jpeg",
+        "login_background.png"
+    ]
+    if os.path.exists("recursos"):
+        for f_name in os.listdir("recursos"):
+            if f_name.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+                posibles_fondos.insert(0, os.path.join("recursos", f_name))
 
+    ruta_bg = next((p for p in posibles_fondos if os.path.exists(p)), None)
+    img_base64 = obtener_base64_imagen(ruta_bg) if ruta_bg else None
+    if img_base64:
+        mime = "image/png" if ruta_bg.lower().endswith(".png") else "image/jpeg"
+        bg_css = f'background-image: linear-gradient(rgba(12, 12, 15, 0.88), rgba(12, 12, 15, 0.88)), url("data:{mime};base64,{img_base64}"); background-size: cover; background-position: center; background-repeat: no-repeat;'
+    else:
+        bg_css = 'background-color: #121212;'
         ruta_bg = next((p for p in posibles_fondos if os.path.exists(p)), None)
         img_base64 = obtener_base64_imagen(ruta_bg) if ruta_bg else None
         if img_base64:
