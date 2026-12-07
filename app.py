@@ -106,7 +106,7 @@ def inicializar_datos():
 def cargar_css(autenticado, es_cliente=False):
     fondo_oscuro = not autenticado and not es_cliente
     
- posibles_fondos = [
+     posibles_fondos = [
         os.path.join("recursos", "login_background.jpg"),
         os.path.join("recursos", "login_background.jpeg"),
         os.path.join("recursos", "login_background.png"),
