@@ -107,9 +107,26 @@ def cargar_css(autenticado, es_cliente=False):
     fondo_oscuro = not autenticado and not es_cliente
     
     if fondo_oscuro:
-        ruta_bg = os.path.join("recursos", "login_background.jpg")
-        img_base64 = obtener_base64_imagen(ruta_bg)
-        bg_css = f'background: linear-gradient(rgba(12, 12, 15, 0.88), rgba(12, 12, 15, 0.88)), url("data:image/jpeg;base64,{img_base64}"); background-size: cover; background-position: center;' if img_base64 else 'background-color: #121212;'
+       posibles_fondos = [
+            os.path.join("recursos", "login_background.jpg"),
+            os.path.join("recursos", "login_background.jpeg"),
+            os.path.join("recursos", "login_background.png"),
+            "login_background.jpg",
+            "login_background.jpeg",
+            "login_background.png"
+        ]
+        if os.path.exists("recursos"):
+            for f_name in os.listdir("recursos"):
+                if f_name.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+                    posibles_fondos.insert(0, os.path.join("recursos", f_name))
+
+        ruta_bg = next((p for p in posibles_fondos if os.path.exists(p)), None)
+        img_base64 = obtener_base64_imagen(ruta_bg) if ruta_bg else None
+        if img_base64:
+            mime = "image/png" if ruta_bg.lower().endswith(".png") else "image/jpeg"
+            bg_css = f'background-image: linear-gradient(rgba(12, 12, 15, 0.88), rgba(12, 12, 15, 0.88)), url("data:{mime};base64,{img_base64}"); background-size: cover; background-position: center; background-repeat: no-repeat;'
+        else:
+            bg_css = 'background-color: #121212;'
         form_bg, form_text, form_border, form_shadow = "rgba(15, 15, 18, 0.5)", "#FCFBF9", "none", "0 25px 50px rgba(0, 0, 0, 0.8)"
     else:
         bg_css, form_bg, form_text, form_border, form_shadow = "background-color: #F8F7F5;", "#FFFFFF", "#1C1C1E", "1px solid #E5E0DA", "0 1px 3px rgba(0,0,0,0.02)"
