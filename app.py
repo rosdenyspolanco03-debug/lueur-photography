@@ -115,9 +115,9 @@ def cargar_css(autenticado, es_cliente=False):
             "login_background.jpeg",
             "login_background.png"
         ]
-         if os.path.exists("recursos"):
-            for f_name in os.listdir("recursos"):
-                if f_name.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+               if os.path.exists("recursos"):
+                 for f_name in os.listdir("recursos"):
+                   if f_name.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
                     posibles_fondos.insert(0, os.path.join("recursos", f_name))
 
         ruta_bg = next((p for p in posibles_fondos if os.path.exists(p)), None)
