@@ -1562,7 +1562,7 @@ def mostrar_modulo_albumes():
             st.session_state["accion_album"] = "lista"
             st.rerun()
 
-        st.markdown(f"<h2 class='main-title'>{alb.get('nombre')}</h2>", unsafe_allow_html=True)
+       st.markdown(f"<h2 class='main-title'>{alb.get('nombre')}</h2>", unsafe_allow_html=True)
         url_base = obtener_url_base().rstrip("/")
         enlace_privado = f"{url_base}/?album={album_id}&token={token}"
         st.info(f"🔗 **Enlace Privado para el Cliente:**\n`{enlace_privado}`")
