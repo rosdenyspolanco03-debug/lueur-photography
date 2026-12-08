@@ -35,7 +35,8 @@ SVG_ICONS = {
     "logout_blanco": '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A08C85" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>'
 }
 
-def obtener_svg(nombre): return SVG_ICONS.get(nombre, "")
+def obtener_svg(nombre):
+    return SVG_ICONS.get(nombre, "")
 
 def obtener_base64_imagen(ruta_imagen):
     if os.path.exists(ruta_imagen):
@@ -59,7 +60,7 @@ def obtener_url_base():
     except Exception:
         pass
     return "http://localhost:8501"
-    
+
 def guardar_json(nombre_archivo, datos):
     prefijo = obtener_prefijo_usuario() if st.session_state.get("autenticado") and nombre_archivo != "usuarios.json" else "global"
     if prefijo == "global":
@@ -82,39 +83,40 @@ def cargar_json(nombre_archivo):
                     datos_viejos = json.load(f)
                 guardar_json(nombre_archivo, datos_viejos)
 
-    if not os.path.exists(ruta): return {}
+    if not os.path.exists(ruta):
+        return {}
     with open(ruta, "r", encoding="utf-8") as archivo:
         return json.load(archivo)
 
 def formatear_nombre_completo(nombre, apellido):
     n = str(nombre).strip() if nombre and str(nombre).lower() != "none" else ""
     a = str(apellido).strip() if apellido and str(apellido).lower() != "none" else ""
-    if n and a: return f"{n} {a}"
-    elif n: return n
-    elif a: return a
+    if n and a:
+        return f"{n} {a}"
+    elif n:
+        return n
+    elif a:
+        return a
     return "Cliente sin nombre"
 
 def inicializar_datos():
     ruta_usuarios = os.path.join("datos", "usuarios.json")
     if not os.path.exists(ruta_usuarios):
         guardar_json("usuarios.json", {"usuarios": [{"correo": "admin", "password": "123", "nombre": "Ana", "estudio": "Lueur Photography"}]})
-        guardar_json("usuarios.json", {"usuarios": [{"correo": "admin@lueur.com", "password": "123", "nombre": "Ana", "estudio": "Lueur Photography"}]})
+
 
 # ==========================================
 # 3. ESTILOS VISUALES Y CSS
 # ==========================================
 def cargar_css(autenticado, es_cliente=False):
     fondo_oscuro = not autenticado and not es_cliente
-    
+
     if fondo_oscuro:
-        ruta_bg = os.path.join("recursos", "login_background.jpg")
-        img_base64 = obtener_base64_imagen(ruta_bg)
-        bg_css = f'background: linear-gradient(rgba(12, 12, 15, 0.88), rgba(12, 12, 15, 0.88)), url("data:image/jpeg;base64,{img_base64}"); background-size: cover; background-position: center;' if img_base64 else 'background-color: #121212;'
+        bg_css = "background-color: #121212;"
         form_bg, form_text, form_border, form_shadow = "rgba(15, 15, 18, 0.5)", "#FCFBF9", "none", "0 25px 50px rgba(0, 0, 0, 0.8)"
     else:
         bg_css, form_bg, form_text, form_border, form_shadow = "background-color: #F8F7F5;", "#FFFFFF", "#1C1C1E", "1px solid #E5E0DA", "0 1px 3px rgba(0,0,0,0.02)"
 
-    sidebar_css = ""
     if es_cliente:
         sidebar_css = """
             section[data-testid="stSidebar"], [data-testid="collapsedControl"], header[data-testid="stHeader"] { display: none !important; }
@@ -181,10 +183,12 @@ def cargar_css(autenticado, es_cliente=False):
 # FUNCIONES AUXILIARES: IMÁGENES Y PREVIEWS
 # ==========================================
 def aplicar_marca_agua(img):
-    txt = Image.new('RGBA', img.size, (255,255,255,0))
+    txt = Image.new('RGBA', img.size, (255, 255, 255, 0))
     fnt_size = int(img.width / 15)
-    try: fnt = ImageFont.truetype("arial.ttf", fnt_size)
-    except: fnt = ImageFont.load_default()
+    try:
+        fnt = ImageFont.truetype("arial.ttf", fnt_size)
+    except Exception:
+        fnt = ImageFont.load_default()
     d = ImageDraw.Draw(txt)
     text = "LUEUR"
     bbox = d.textbbox((0, 0), text, font=fnt)
@@ -201,12 +205,14 @@ def generar_preview(ruta_original, ruta_preview):
         img = aplicar_marca_agua(img)
         img.save(ruta_preview, format="JPEG", quality=80)
         return True
-    except Exception as e:
-        img = Image.new('RGB', (800, 533), color = '#E5E0DA')
+    except Exception:
+        img = Image.new('RGB', (800, 533), color='#E5E0DA')
         d = ImageDraw.Draw(img)
-        try: fnt = ImageFont.truetype("arial.ttf", 30)
-        except: fnt = ImageFont.load_default()
-        d.text((50, 250), f"ARCHIVO RAW ORIGINAL GUARDADO\nPreview no disponible nativamente.", fill=(100,100,100), font=fnt)
+        try:
+            fnt = ImageFont.truetype("arial.ttf", 30)
+        except Exception:
+            fnt = ImageFont.load_default()
+        d.text((50, 250), "ARCHIVO RAW ORIGINAL GUARDADO\nPreview no disponible nativamente.", fill=(100, 100, 100), font=fnt)
         img.save(ruta_preview, format="JPEG", quality=80)
         return True
 
@@ -216,27 +222,27 @@ def procesar_archivos_subidos(galeria_id, archivos):
     dir_prev = os.path.join("imagenes", prefijo, "previews", galeria_id)
     os.makedirs(dir_orig, exist_ok=True)
     os.makedirs(dir_prev, exist_ok=True)
-    
+
     fotos_data = cargar_json("fotos.json")
     lista_fotos = fotos_data.get("fotos", [])
     fotos_gal = [f for f in lista_fotos if f.get("galeria_id") == galeria_id]
     num_actual = len(fotos_gal)
-    
+
     agregadas = 0
     for archivo in archivos:
         if any(f.get("nombre_original") == archivo.name for f in fotos_gal):
             continue
-            
+
         num_actual += 1
         foto_id = f"FOTO-{galeria_id}-{num_actual:04d}"
         ruta_orig = os.path.join(dir_orig, archivo.name)
         with open(ruta_orig, "wb") as f:
             f.write(archivo.getbuffer())
-            
+
         nombre_prev = f"{foto_id}_prev.jpg"
         ruta_prev = os.path.join(dir_prev, nombre_prev)
         generar_preview(ruta_orig, ruta_prev)
-        
+
         lista_fotos.append({
             "id": foto_id,
             "galeria_id": galeria_id,
@@ -247,7 +253,7 @@ def procesar_archivos_subidos(galeria_id, archivos):
             "orden": num_actual
         })
         agregadas += 1
-        
+
     fotos_data["fotos"] = lista_fotos
     guardar_json("fotos.json", fotos_data)
     return agregadas
@@ -345,7 +351,8 @@ def mostrar_login():
         st.markdown('</div>', unsafe_allow_html=True)
 
 def mostrar_menu():
-    if "pagina_actual" not in st.session_state: st.session_state["pagina_actual"] = "Inicio"
+    if "pagina_actual" not in st.session_state:
+        st.session_state["pagina_actual"] = "Inicio"
     with st.sidebar:
         st.markdown("""
             <div style="text-align: center; margin-bottom: 30px; margin-top: -40px;">
@@ -357,20 +364,21 @@ def mostrar_menu():
                 </div>
             </div>
         """, unsafe_allow_html=True)
-        
+
         paginas = [
-            ("Inicio", "inicio_blanco"), 
-            ("Clientes", "clientes_blanco"), 
-            ("Sesiones", "sesiones_blanco"), 
-            ("Galerías", "galerias_blanco"), 
-            ("Álbumes", "albumes_blanco"), 
+            ("Inicio", "inicio_blanco"),
+            ("Clientes", "clientes_blanco"),
+            ("Sesiones", "sesiones_blanco"),
+            ("Galerías", "galerias_blanco"),
+            ("Álbumes", "albumes_blanco"),
             ("Configuración", "configuracion_blanco")
         ]
-        
+
         for idx, (nombre, icon) in enumerate(paginas):
             activo = st.session_state["pagina_actual"] == nombre
             c_i, c_b = st.columns([0.18, 0.82])
-            with c_i: st.markdown(f"<div style='margin-top: 10px; display: flex; justify-content: center;'>{obtener_svg(icon)}</div>", unsafe_allow_html=True)
+            with c_i:
+                st.markdown(f"<div style='margin-top: 10px; display: flex; justify-content: center;'>{obtener_svg(icon)}</div>", unsafe_allow_html=True)
             with c_b:
                 if st.button(nombre, key=f"menu_nav_{idx}_{nombre}", type="primary" if activo else "secondary", use_container_width=True):
                     st.session_state["pagina_actual"] = nombre
@@ -379,15 +387,17 @@ def mostrar_menu():
                     st.session_state["accion_sesion"] = "lista"
                     st.session_state["accion_album"] = "lista"
                     st.rerun()
-        
+
         st.markdown("<div style='margin-top: 110px;'><hr style='border-color: rgba(212,184,177,0.15); margin-bottom: 10px;'></div>", unsafe_allow_html=True)
         c_i, c_b = st.columns([0.18, 0.82])
-        with c_i: st.markdown(f"<div style='margin-top: 10px; display: flex; justify-content: center;'>{obtener_svg('logout_blanco')}</div>", unsafe_allow_html=True)
+        with c_i:
+            st.markdown(f"<div style='margin-top: 10px; display: flex; justify-content: center;'>{obtener_svg('logout_blanco')}</div>", unsafe_allow_html=True)
         with c_b:
             if st.button("Cerrar sesión", key="menu_logout_btn_unique", type="secondary", use_container_width=True):
                 st.session_state.clear()
                 st.rerun()
     return st.session_state["pagina_actual"]
+
 
 # ==========================================
 # DASHBOARD
@@ -397,12 +407,12 @@ def mostrar_dashboard():
     estudio_user = st.session_state.get("estudio_usuario", "Lueur Photography")
     st.markdown(f'<div class="top-black-bar"><span>{nombre_user} &nbsp;• &nbsp; {estudio_user}</span></div>', unsafe_allow_html=True)
     st.markdown(f'<div class="main-title">Hola, {nombre_user}</div><div class="main-subtitle">Aquí tienes un resumen de tu trabajo.</div>', unsafe_allow_html=True)
-    
+
     galerias = cargar_json("galerias.json").get("galerias", [])
     clientes = cargar_json("clientes.json").get("clientes", [])
     sesiones = cargar_json("sesiones.json").get("sesiones", [])
     albumes = cargar_json("albumes.json").get("albumes", [])
-    
+
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         st.markdown(f'''
@@ -476,7 +486,7 @@ def mostrar_dashboard():
             st.session_state["pagina_actual"] = "Sesiones"
             st.rerun()
         st.markdown('</div>', unsafe_allow_html=True)
-        
+
     with col2:
         st.markdown('<div class="section-container"><h3 style="font-size: 16px; font-weight: 700; margin: 0;">Galerías recientes</h3><hr style="margin: 12px 0;">', unsafe_allow_html=True)
         if not galerias:
@@ -485,7 +495,7 @@ def mostrar_dashboard():
             for g in reversed(galerias[-3:]):
                 fotos_g = [f for f in cargar_json("fotos.json").get("fotos", []) if f.get("galeria_id") == g.get("id")]
                 sel = sum(1 for f in fotos_g if f.get("seleccionada"))
-                
+
                 prefijo = obtener_prefijo_usuario()
                 portada_path = os.path.join("imagenes", prefijo, "portadas", f"{g.get('id')}.jpg")
                 img_html = ""
@@ -499,7 +509,7 @@ def mostrar_dashboard():
                         b64_img = obtener_base64_imagen(prev_p)
                         if b64_img:
                             img_html = f'<img src="data:image/jpeg;base64,{b64_img}" style="width: 45px; height: 45px; object-fit: cover; border-radius: 4px; margin-right: 12px;">'
-                
+
                 if not img_html:
                     img_html = '<div style="width: 45px; height: 45px; background: #F4F2EE; border-radius: 4px; margin-right: 12px; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #888;">Sin foto</div>'
 
@@ -523,17 +533,22 @@ def mostrar_dashboard():
 # MÓDULO CLIENTES
 # ==========================================
 def generar_nuevo_id_cliente(clientes):
-    if not clientes: return "CLI-001"
+    if not clientes:
+        return "CLI-001"
     numeros = []
     for c in clientes:
-        try: numeros.append(int(c.get("id", "CLI-000").split("-")[1]))
-        except: pass
+        try:
+            numeros.append(int(c.get("id", "CLI-000").split("-")[1]))
+        except Exception:
+            pass
     siguiente = max(numeros) + 1 if numeros else 1
     return f"CLI-{siguiente:03d}"
 
 def mostrar_modulo_clientes():
-    if "accion_cliente" not in st.session_state: st.session_state["accion_cliente"] = "lista"
-    if "cliente_activo_id" not in st.session_state: st.session_state["cliente_activo_id"] = None
+    if "accion_cliente" not in st.session_state:
+        st.session_state["accion_cliente"] = "lista"
+    if "cliente_activo_id" not in st.session_state:
+        st.session_state["cliente_activo_id"] = None
 
     st.markdown(f'<div class="top-black-bar"><span>{st.session_state.get("nombre_usuario", "Ana")} &nbsp;• &nbsp; Módulo de Clientes</span></div>', unsafe_allow_html=True)
     data_clientes = cargar_json("clientes.json")
@@ -555,10 +570,12 @@ def mostrar_modulo_clientes():
                 a = st.text_input("Apellido *")
                 t = st.text_input("Teléfono *")
             notas = st.text_area("Notas (opcional)")
-            
+
             c_btn1, c_btn2, _ = st.columns([1.2, 1, 3])
-            with c_btn1: guardar = st.form_submit_button("Guardar cliente", use_container_width=True)
-            with c_btn2: cancelar = st.form_submit_button("Cancelar", use_container_width=True)
+            with c_btn1:
+                guardar = st.form_submit_button("Guardar cliente", use_container_width=True)
+            with c_btn2:
+                cancelar = st.form_submit_button("Cancelar", use_container_width=True)
 
             if cancelar:
                 st.session_state["accion_cliente"] = "lista"
@@ -570,8 +587,8 @@ def mostrar_modulo_clientes():
                 else:
                     nid = generar_nuevo_id_cliente(clientes_lista)
                     clientes_lista.append({
-                        "id": nid, "nombre": n.strip(), "apellido": a.strip(), 
-                        "email": e.strip(), "telefono": t.strip(), "direccion": d.strip(), 
+                        "id": nid, "nombre": n.strip(), "apellido": a.strip(),
+                        "email": e.strip(), "telefono": t.strip(), "direccion": d.strip(),
                         "notas": notas.strip(), "fecha_creacion": date.today().isoformat()
                     })
                     guardar_json("clientes.json", {"clientes": clientes_lista})
@@ -589,7 +606,7 @@ def mostrar_modulo_clientes():
             st.session_state["accion_cliente"] = "lista"
             st.rerun()
 
-        st.markdown(f"<h2 class='main-title'>Editar Cliente</h2>", unsafe_allow_html=True)
+        st.markdown("<h2 class='main-title'>Editar Cliente</h2>", unsafe_allow_html=True)
         with st.form("form_editar_cliente"):
             c1, c2 = st.columns(2)
             with c1:
@@ -600,7 +617,7 @@ def mostrar_modulo_clientes():
                 a = st.text_input("Apellido *", value=cli.get("apellido", ""))
                 t = st.text_input("Teléfono *", value=cli.get("telefono", ""))
             notas = st.text_area("Notas", value=cli.get("notas", ""))
-            
+
             if st.form_submit_button("Actualizar Cliente", use_container_width=True):
                 cli["nombre"] = n.strip()
                 cli["apellido"] = a.strip()
@@ -656,7 +673,7 @@ def mostrar_modulo_clientes():
             for g in gal_cliente:
                 fotos_g = [f for f in fotos_data if f.get("galeria_id") == g.get("id")]
                 sel_g = [f for f in fotos_g if f.get("seleccionada")]
-                
+
                 st.markdown(f"""
                     <div style="background:#FFF; border:1px solid #E5E0DA; padding:18px; border-radius:8px; margin-bottom:10px;">
                         <span style="font-size:16px; font-weight:700; color:#1C1C1E;">📁 {g.get('nombre')}</span><br>
@@ -668,7 +685,7 @@ def mostrar_modulo_clientes():
                     with st.expander(f"Ver lista de {len(sel_g)} fotos seleccionadas"):
                         for sf in sel_g:
                             st.markdown(f"- `{sf.get('nombre_original')}` (ID: {sf.get('id')})")
-                
+
                 if st.button(f"Abrir galería '{g.get('nombre')}'", key=f"hist_gal_{g.get('id')}"):
                     st.session_state["pagina_actual"] = "Galerías"
                     st.session_state["galeria_activa_id"] = g.get("id")
@@ -677,7 +694,8 @@ def mostrar_modulo_clientes():
         return
 
     col_t, col_b = st.columns([3, 1])
-    with col_t: st.markdown('<div class="main-title">CLIENTES</div><p class="main-subtitle" style="margin-bottom:18px;">Gestiona tu relación con ellos.</p>', unsafe_allow_html=True)
+    with col_t:
+        st.markdown('<div class="main-title">CLIENTES</div><p class="main-subtitle" style="margin-bottom:18px;">Gestiona tu relación con ellos.</p>', unsafe_allow_html=True)
     with col_b:
         st.write("")
         if st.button("+ Nuevo cliente", use_container_width=True):
@@ -686,7 +704,7 @@ def mostrar_modulo_clientes():
 
     busqueda = st.text_input("", placeholder="Buscar por nombre, apellido, correo electrónico o teléfono...", label_visibility="collapsed")
     st.write("")
-    
+
     if busqueda:
         busqueda_lower = busqueda.lower()
         clientes_filtrados = [c for c in clientes_lista if busqueda_lower in f"{c.get('nombre')} {c.get('apellido')} {c.get('email')} {c.get('telefono')}".lower()]
@@ -704,7 +722,7 @@ def mostrar_modulo_clientes():
                     <span style="font-size:13px; color:#555; display:inline-block; margin-top:4px;">📞 {c.get('telefono')}</span>
                 </div>
             """, unsafe_allow_html=True)
-            
+
             b1, b2, b3, _ = st.columns([1, 1, 1, 3])
             with b1:
                 if st.button("Ver cliente", key=f"hist_{c.get('id')}"):
@@ -729,17 +747,22 @@ def mostrar_modulo_clientes():
 # MÓDULO SESIONES
 # ==========================================
 def generar_nuevo_id_sesion(sesiones):
-    if not sesiones: return "SES-001"
+    if not sesiones:
+        return "SES-001"
     nums = []
     for s in sesiones:
-        try: nums.append(int(s.get("id", "SES-000").split("-")[1]))
-        except: pass
+        try:
+            nums.append(int(s.get("id", "SES-000").split("-")[1]))
+        except Exception:
+            pass
     siguiente = max(nums) + 1 if nums else 1
     return f"SES-{siguiente:03d}"
 
 def mostrar_modulo_sesiones():
-    if "accion_sesion" not in st.session_state: st.session_state["accion_sesion"] = "lista"
-    if "sesion_activa_id" not in st.session_state: st.session_state["sesion_activa_id"] = None
+    if "accion_sesion" not in st.session_state:
+        st.session_state["accion_sesion"] = "lista"
+    if "sesion_activa_id" not in st.session_state:
+        st.session_state["sesion_activa_id"] = None
 
     st.markdown(f'<div class="top-black-bar"><span>{st.session_state.get("nombre_usuario", "Ana")} &nbsp;• &nbsp; Módulo de Sesiones</span></div>', unsafe_allow_html=True)
     clientes_data = cargar_json("clientes.json").get("clientes", [])
@@ -758,7 +781,7 @@ def mostrar_modulo_sesiones():
         with st.form("form_crear_sesion"):
             nombres_clientes = {f"{formatear_nombre_completo(c.get('nombre'), c.get('apellido'))} ({c.get('id')})": c.get("id") for c in clientes_data}
             cli_sel = st.selectbox("Cliente *", list(nombres_clientes.keys()))
-            
+
             c1, c2 = st.columns(2)
             with c1:
                 tipo = st.selectbox("Tipo *", ["Boda", "Pareja", "Familiar", "Retrato", "Otro"])
@@ -767,16 +790,21 @@ def mostrar_modulo_sesiones():
             with c2:
                 st.markdown("<label style='font-weight: 600; color: #1C1C1E; font-size: 13px;'>Hora *</label>", unsafe_allow_html=True)
                 ch, cm, cap = st.columns(3)
-                with ch: h = st.selectbox("H", [f"{i:02d}" for i in range(1, 13)], index=9)
-                with cm: m = st.selectbox("M", [f"{i:02d}" for i in range(60)])
-                with cap: ap = st.selectbox("AM/PM", ["AM", "PM"])
+                with ch:
+                    h = st.selectbox("H", [f"{i:02d}" for i in range(1, 13)], index=9)
+                with cm:
+                    m = st.selectbox("M", [f"{i:02d}" for i in range(60)])
+                with cap:
+                    ap = st.selectbox("AM/PM", ["AM", "PM"])
                 est = st.selectbox("Estado *", ["Programada", "Realizada", "Cancelada", "Reprogramada"])
-                
+
             notas = st.text_area("Notas")
-            
+
             c_b1, c_b2, _ = st.columns([1.2, 1, 3])
-            with c_b1: guardar = st.form_submit_button("Guardar sesión", use_container_width=True)
-            with c_b2: cancelar = st.form_submit_button("Cancelar", use_container_width=True)
+            with c_b1:
+                guardar = st.form_submit_button("Guardar sesión", use_container_width=True)
+            with c_b2:
+                cancelar = st.form_submit_button("Cancelar", use_container_width=True)
 
             if cancelar:
                 st.session_state["accion_sesion"] = "lista"
@@ -785,8 +813,8 @@ def mostrar_modulo_sesiones():
             if guardar:
                 nid = generar_nuevo_id_sesion(sesiones_data)
                 sesiones_data.append({
-                    "id": nid, "cliente_id": nombres_clientes[cli_sel], "tipo": tipo, 
-                    "fecha": fec.isoformat(), "hora": f"{h}:{m} {ap}", "lugar": lug.strip(), 
+                    "id": nid, "cliente_id": nombres_clientes[cli_sel], "tipo": tipo,
+                    "fecha": fec.isoformat(), "hora": f"{h}:{m} {ap}", "lugar": lug.strip(),
                     "estado": est, "notas": notas.strip(), "fecha_creacion": date.today().isoformat()
                 })
                 guardar_json("sesiones.json", {"sesiones": sesiones_data})
@@ -804,12 +832,12 @@ def mostrar_modulo_sesiones():
             st.session_state["accion_sesion"] = "lista"
             st.rerun()
 
-        st.markdown(f"<h2 class='main-title'>Editar Sesión</h2>", unsafe_allow_html=True)
+        st.markdown("<h2 class='main-title'>Editar Sesión</h2>", unsafe_allow_html=True)
         with st.form("form_editar_sesion"):
             nombres_clientes = {f"{formatear_nombre_completo(c.get('nombre'), c.get('apellido'))} ({c.get('id')})": c.get("id") for c in clientes_data}
             cli_actual = next((k for k, v in nombres_clientes.items() if v == ses.get("cliente_id")), list(nombres_clientes.keys())[0] if nombres_clientes else "")
             cli_sel = st.selectbox("Cliente *", list(nombres_clientes.keys()), index=list(nombres_clientes.keys()).index(cli_actual) if cli_actual in nombres_clientes else 0)
-            
+
             c1, c2 = st.columns(2)
             with c1:
                 tipos_opts = ["Boda", "Pareja", "Familiar", "Retrato", "Otro"]
@@ -818,9 +846,9 @@ def mostrar_modulo_sesiones():
             with c2:
                 estados_opts = ["Programada", "Realizada", "Cancelada", "Reprogramada"]
                 est = st.selectbox("Estado *", estados_opts, index=estados_opts.index(ses.get("estado")) if ses.get("estado") in estados_opts else 0)
-            
+
             notas = st.text_area("Notas", value=ses.get("notas", ""))
-            
+
             if st.form_submit_button("Actualizar Sesión", use_container_width=True):
                 ses["cliente_id"] = nombres_clientes[cli_sel]
                 ses["tipo"] = tipo
@@ -834,7 +862,8 @@ def mostrar_modulo_sesiones():
         return
 
     col_t, col_b = st.columns([3, 1])
-    with col_t: st.markdown('<div class="main-title">SESIONES</div><p class="main-subtitle" style="margin-bottom:12px;">Organiza tus sesiones fotográficas y mantén cada trabajo bajo control.</p>', unsafe_allow_html=True)
+    with col_t:
+        st.markdown('<div class="main-title">SESIONES</div><p class="main-subtitle" style="margin-bottom:12px;">Organiza tus sesiones fotográficas y mantén cada trabajo bajo control.</p>', unsafe_allow_html=True)
     with col_b:
         st.write("")
         if st.button("+ Nueva sesión", use_container_width=True):
@@ -872,7 +901,7 @@ def mostrar_modulo_sesiones():
         for s in sesiones_filtradas:
             cli = next((c for c in clientes_data if c.get("id") == s.get("cliente_id")), None)
             nom = formatear_nombre_completo(cli.get("nombre"), cli.get("apellido")) if cli else "Cliente general"
-            
+
             st.markdown(f"""
                 <div style="background:#FFF; border:1px solid #E5E0DA; padding:18px 22px; border-radius:8px; margin-bottom:10px;">
                     <span style="font-size:16px; font-weight:700; color:#1C1C1E;">{s.get('tipo')} — {nom}</span><br>
@@ -880,7 +909,7 @@ def mostrar_modulo_sesiones():
                     <span style="font-size:11.5px; color:#888; display:inline-block; margin-top:4px;">Cliente ID: {s.get('cliente_id', 'N/A')} &nbsp;|&nbsp; Ref: {s.get('id')}</span>
                 </div>
             """, unsafe_allow_html=True)
-            
+
             b1, b2, _ = st.columns([1, 1, 4])
             with b1:
                 if st.button("Ver sesión", key=f"ver_ses_{s.get('id')}"):
@@ -899,16 +928,19 @@ def mostrar_modulo_sesiones():
 # MÓDULO GALERÍAS
 # ==========================================
 def generar_id_galeria(galerias):
-    if not galerias: return "GAL-001"
+    if not galerias:
+        return "GAL-001"
     nums = [int(g.get("id", "GAL-000").split("-")[1]) for g in galerias if "-" in g.get("id", "")]
     return f"GAL-{(max(nums) + 1):03d}" if nums else "GAL-001"
 
 def mostrar_modulo_galerias():
-    if "accion_galeria" not in st.session_state: st.session_state["accion_galeria"] = "lista"
-    if "galeria_activa_id" not in st.session_state: st.session_state["galeria_activa_id"] = None
-    
+    if "accion_galeria" not in st.session_state:
+        st.session_state["accion_galeria"] = "lista"
+    if "galeria_activa_id" not in st.session_state:
+        st.session_state["galeria_activa_id"] = None
+
     st.markdown(f'<div class="top-black-bar"><span>{st.session_state.get("nombre_usuario", "Ana")} &nbsp;• &nbsp; Módulo de Galerías</span></div>', unsafe_allow_html=True)
-    
+
     gal_data = cargar_json("galerias.json")
     galerias = gal_data.get("galerias", [])
     ses_data = cargar_json("sesiones.json").get("sesiones", [])
@@ -919,9 +951,9 @@ def mostrar_modulo_galerias():
         if st.button("← Volver", key="btn_vol"):
             st.session_state["accion_galeria"] = "lista"
             st.rerun()
-            
+
         st.markdown('<h2 class="main-title">NUEVA GALERÍA</h2>', unsafe_allow_html=True)
-        
+
         if not ses_data:
             st.warning("Necesitas crear al menos una Sesión antes de crear una galería.")
             return
@@ -932,12 +964,12 @@ def mostrar_modulo_galerias():
                 cli = next((c for c in cli_data if c.get("id") == s.get("cliente_id")), {})
                 nom = formatear_nombre_completo(cli.get("nombre"), cli.get("apellido"))
                 opts_sesion.append(f"{s.get('tipo')} — {nom} ({s.get('fecha')}) | ID: {s.get('id')}")
-                
+
             sesion_sel = st.selectbox("Asociar a Sesión *", opts_sesion)
             nombre = st.text_input("Nombre de la Galería *", placeholder="Ej. Boda María & Carlos")
             desc = st.text_area("Descripción (opcional)")
             estado = st.selectbox("Estado", ["Borrador", "Publicada", "Cerrada"])
-            
+
             if st.form_submit_button("Crear Galería"):
                 if not nombre:
                     st.error("El nombre es obligatorio.")
@@ -968,27 +1000,27 @@ def mostrar_modulo_galerias():
 
         fotos_galeria = [f for f in fotos_data if f.get("galeria_id") == gal.get("id")]
         seleccionadas = [f for f in fotos_galeria if f.get("seleccionada")]
-        
+
         st.markdown(f'<h2 class="main-title">{gal.get("nombre")}</h2>', unsafe_allow_html=True)
         st.markdown(f'<p style="color: #666;">ID: {gal.get("id")} &nbsp;•&nbsp; Estado: <strong>{gal.get("estado")}</strong> &nbsp;•&nbsp; <strong>{len(seleccionadas)} de {len(fotos_galeria)} fotografías seleccionadas</strong></p>', unsafe_allow_html=True)
-        
-        host = obtener_url_base()
+
+        host = obtener_url_base().rstrip("/")
         enlace = f"{host}/?galeria={gal.get('id')}&token={gal.get('token')}"
         st.info(f"**Enlace Privado para Cliente:**\n{enlace}")
-        
+
         col1, col2 = st.columns([1, 1])
         with col1:
             estado_actual = gal.get("estado", "Borrador")
             estados_posibles = ["Borrador", "Publicada", "Cerrada"]
             idx_estado = estados_posibles.index(estado_actual) if estado_actual in estados_posibles else 0
-            
+
             nuevo_est = st.selectbox("Cambiar Estado", estados_posibles, index=idx_estado)
             if nuevo_est != gal.get("estado"):
                 gal["estado"] = nuevo_est
                 guardar_json("galerias.json", {"galerias": galerias})
                 st.success("Estado actualizado.")
                 st.rerun()
-                
+
         with col2:
             st.markdown('<div class="btn-action-primary">', unsafe_allow_html=True)
             if st.button("Preparar Selección para Edición", use_container_width=True):
@@ -1015,10 +1047,10 @@ def mostrar_modulo_galerias():
                     st.markdown(f"- **{f.get('id')}** ➔ Original: `{f.get('nombre_original')}`")
 
         st.markdown("---")
-        
+
         modo_vista = st.radio("Filtrar vista de fotos", ["Todas", "Solo seleccionadas"], horizontal=True)
         fotos_a_mostrar = seleccionadas if modo_vista == "Solo seleccionadas" else fotos_galeria
-        
+
         archivos = st.file_uploader("Subir nuevas fotografías", accept_multiple_files=True)
         if archivos:
             if st.button("Procesar Archivos"):
@@ -1037,18 +1069,20 @@ def mostrar_modulo_galerias():
                     es_portada = gal.get("portada") == foto.get("id")
                     sel_text = "♥ Seleccionada" if foto.get("seleccionada") else ""
                     borde = "border: 2px solid #D4B8B1;" if foto.get("seleccionada") else ""
-                    
+
                     st.markdown(f'<div class="photo-card" style="{borde}">', unsafe_allow_html=True)
                     prev_path = foto.get("archivo_preview", "")
                     if prev_path and os.path.exists(prev_path):
                         img_b64 = obtener_base64_imagen(prev_path)
                         st.markdown(f'<img src="data:image/jpeg;base64,{img_b64}">', unsafe_allow_html=True)
-                    
+
                     st.markdown(f'<div class="photo-id">{foto.get("nombre_original")}</div>', unsafe_allow_html=True)
-                    if sel_text: st.markdown(f'<div style="color: #991B1B; font-weight: bold; font-size: 11px;">{sel_text}</div>', unsafe_allow_html=True)
-                    if es_portada: st.markdown('<div style="color: #2E5A36; font-weight: bold; font-size: 11px;">[ PORTADA ]</div>', unsafe_allow_html=True)
+                    if sel_text:
+                        st.markdown(f'<div style="color: #991B1B; font-weight: bold; font-size: 11px;">{sel_text}</div>', unsafe_allow_html=True)
+                    if es_portada:
+                        st.markdown('<div style="color: #2E5A36; font-weight: bold; font-size: 11px;">[ PORTADA ]</div>', unsafe_allow_html=True)
                     st.markdown('</div>', unsafe_allow_html=True)
-                    
+
                     if not es_portada:
                         if st.button("Fijar portada", key=f"port_{foto.get('id', i)}", use_container_width=True):
                             gal["portada"] = foto.get("id")
@@ -1077,7 +1111,7 @@ def mostrar_modulo_galerias():
         for gal in reversed(galerias):
             fotos_g = [f for f in fotos_data if f.get("galeria_id") == gal.get("id")]
             sel = sum(1 for f in fotos_g if f.get("seleccionada"))
-            
+
             c_img, c_info, c_act = st.columns([1, 3, 1.5])
             with c_img:
                 prefijo = obtener_prefijo_usuario()
@@ -1089,8 +1123,8 @@ def mostrar_modulo_galerias():
             with c_info:
                 st.markdown(f'<span style="font-size:18px; font-weight:700;">{gal.get("nombre")}</span>', unsafe_allow_html=True)
                 est = gal.get("estado", "Borrador")
-                bg_c = "#EBF3ED" if est=="Publicada" else ("#F4F2EE" if est=="Borrador" else "#FDF2F2")
-                tx_c = "#2E5A36" if est=="Publicada" else ("#666666" if est=="Borrador" else "#991B1B")
+                bg_c = "#EBF3ED" if est == "Publicada" else ("#F4F2EE" if est == "Borrador" else "#FDF2F2")
+                tx_c = "#2E5A36" if est == "Publicada" else ("#666666" if est == "Borrador" else "#991B1B")
                 st.markdown(f'<span class="status-badge" style="background:{bg_c}; color:{tx_c};">{est.upper()}</span>', unsafe_allow_html=True)
                 st.markdown(f'<span style="font-size:13px; color:#666;">{len(fotos_g)} fotografías &nbsp;|&nbsp; <strong>{sel} seleccionadas</strong></span>', unsafe_allow_html=True)
             with c_act:
@@ -1202,6 +1236,7 @@ def mostrar_vista_cliente(galeria_id, token):
                         with open(ruta_fotos_activa, "w", encoding="utf-8") as f:
                             json.dump({"fotos": fotos_data}, f, indent=4, ensure_ascii=False)
                     st.rerun()
+
 def mostrar_vista_cliente_album(album_id, token):
     cargar_css(autenticado=False, es_cliente=True)
 
@@ -1235,7 +1270,8 @@ def mostrar_vista_cliente_album(album_id, token):
 # MÓDULO ÁLBUMES (CLON PIXIESET REAL)
 # ==========================================
 def generar_id_album(albumes):
-    if not albumes: return "ALB-001"
+    if not albumes:
+        return "ALB-001"
     nums = [int(a.get("id", "ALB-000").split("-")[1]) for a in albumes if "-" in a.get("id", "")]
     return f"ALB-{(max(nums) + 1):03d}" if nums else "ALB-001"
 
@@ -1361,9 +1397,12 @@ def renderizar_grid_segun_diseno(album):
     tema = mapa_colores.get(color, mapa_colores["Claro"])
 
     cols = "2" if g_tamano == "Grande" else "3"
-    if g_espacio == "Sin espaciado": gap = "0px"
-    elif g_espacio == "Amplio": gap = "32px"
-    else: gap = "10px"
+    if g_espacio == "Sin espaciado":
+        gap = "0px"
+    elif g_espacio == "Amplio":
+        gap = "32px"
+    else:
+        gap = "10px"
 
     st.markdown(f"""
         <style>
@@ -1465,11 +1504,12 @@ def renderizar_grid_segun_diseno(album):
     html_galeria = '<div class="pixieset-grid">'
     for f_item in fotos:
         ruta = f_item.get("ruta", "")
-        if not os.path.exists(ruta): continue
+        if not os.path.exists(ruta):
+            continue
         b64_vista = aplicar_marca_agua_album(ruta, album) if ma_activa else obtener_base64_imagen(ruta)
         b64_descarga = b64_vista if (ma_activa and ma_en_descarga) else obtener_base64_imagen(ruta)
         nombre_archivo = f_item.get("nombre", "fotografia.jpg")
-        
+
         html_galeria += f"""<div class="pixieset-item">
 <img src="data:image/jpeg;base64,{b64_vista}" loading="lazy">
 <a href="data:image/jpeg;base64,{b64_descarga}" download="{nombre_archivo}" class="btn-descarga-hover" title="Descargar fotografía">
@@ -1479,12 +1519,15 @@ def renderizar_grid_segun_diseno(album):
     html_galeria += '</div>'
 
     st.markdown(html_galeria, unsafe_allow_html=True)
+
 def mostrar_modulo_albumes():
-    if "accion_album" not in st.session_state: st.session_state["accion_album"] = "lista"
-    if "album_activo_id" not in st.session_state: st.session_state["album_activo_id"] = None
+    if "accion_album" not in st.session_state:
+        st.session_state["accion_album"] = "lista"
+    if "album_activo_id" not in st.session_state:
+        st.session_state["album_activo_id"] = None
 
     st.markdown(f'<div class="top-black-bar"><span>{st.session_state.get("nombre_usuario", "Ana")} &nbsp;• &nbsp; Módulo de Álbumes</span></div>', unsafe_allow_html=True)
-    
+
     data_albumes = cargar_json("albumes.json")
     albumes_lista = data_albumes.get("albumes", [])
     clientes_data = cargar_json("clientes.json").get("clientes", [])
@@ -1507,7 +1550,7 @@ def mostrar_modulo_albumes():
             cli_sel = st.selectbox("Cliente *", list(opts_cli.keys()))
             opts_ses = {f"{s.get('tipo')} — {s.get('fecha')} ({s.get('id')})": s.get("id") for s in sesiones_data}
             ses_sel = st.selectbox("Sesión asociada *", list(opts_ses.keys()))
-            
+
             estado_inicial = st.selectbox("Estado", ["Borrador", "Publicado"])
             archivos_subidos = st.file_uploader("Selecciona los archivos editados", accept_multiple_files=True, type=["jpg", "jpeg", "png"])
 
@@ -1519,12 +1562,13 @@ def mostrar_modulo_albumes():
                     prefijo = obtener_prefijo_usuario()
                     dir_album = os.path.join("imagenes", prefijo, "albumes", nuevo_id)
                     os.makedirs(dir_album, exist_ok=True)
-                    
+
                     fotos_album = []
                     if archivos_subidos:
                         for idx_f, archivo in enumerate(archivos_subidos):
                             ruta_img = os.path.join(dir_album, archivo.name)
-                            with open(ruta_img, "wb") as f: f.write(archivo.getbuffer())
+                            with open(ruta_img, "wb") as f:
+                                f.write(archivo.getbuffer())
                             fotos_album.append({
                                 "id": f"ALB-FOTO-{idx_f+1:03d}",
                                 "ruta": ruta_img.replace("\\", "/"),
@@ -1564,7 +1608,7 @@ def mostrar_modulo_albumes():
 
         st.markdown(f"<h2 class='main-title'>{alb.get('nombre')}</h2>", unsafe_allow_html=True)
         url_base = obtener_url_base().rstrip("/")
-        enlace_privado = f"{url_base}/?album={album_id}&token={token}"
+        enlace_privado = f"{url_base}/?album={alb.get('id')}&token={alb.get('token')}"
         st.info(f"🔗 **Enlace Privado para el Cliente:**\n`{enlace_privado}`")
 
         st.write("")
@@ -1579,7 +1623,8 @@ def mostrar_modulo_albumes():
                 os.makedirs(dir_album, exist_ok=True)
                 for arch in nuevos_archivos:
                     r_img = os.path.join(dir_album, arch.name)
-                    with open(r_img, "wb") as f: f.write(arch.getbuffer())
+                    with open(r_img, "wb") as f:
+                        f.write(arch.getbuffer())
                     alb["fotografias"].append({"id": f"ALB-FOTO-{len(alb['fotografias'])+1:03d}", "ruta": r_img.replace("\\", "/"), "nombre": arch.name})
                 guardar_json("albumes.json", {"albumes": albumes_lista})
                 st.rerun()
@@ -1605,7 +1650,7 @@ def mostrar_modulo_albumes():
                 st.markdown("#### 🖼 Portada")
                 opts_por = ["Novela", "Vintage", "Marco", "Raya", "Divisor", "Diario", "Sello", "Contorno"]
                 sel_por = st.selectbox("Estilo de Portada", opts_por, index=opts_por.index(alb.get("portada_estilo", "Novela")) if alb.get("portada_estilo", "Novela") in opts_por else 0)
-                
+
                 st.markdown("<br>#### 🎨 Color", unsafe_allow_html=True)
                 opts_col = ["Claro", "Oro", "Rosa", "Terracota", "Arena", "Oliva"]
                 sel_col = st.selectbox("Tema de Color", opts_col, index=opts_col.index(alb.get("color_tema", "Claro")) if alb.get("color_tema", "Claro") in opts_col else 0)
@@ -1614,7 +1659,7 @@ def mostrar_modulo_albumes():
                 st.markdown("#### ⊞ Cuadrícula")
                 opts_tam = ["Regular", "Grande"]
                 sel_tam = st.selectbox("Tamaño de miniaturas", opts_tam, index=opts_tam.index(alb.get("grid_tamano", "Regular")) if alb.get("grid_tamano", "Regular") in opts_tam else 0)
-                
+
                 opts_esp = ["Sin espaciado", "Regular", "Amplio"]
                 sel_esp = st.selectbox("Espaciado de cuadrícula", opts_esp, index=opts_esp.index(alb.get("grid_espaciado", "Regular")) if alb.get("grid_espaciado", "Regular") in opts_esp else 1)
 
@@ -1656,7 +1701,7 @@ def mostrar_modulo_albumes():
             ma_en_descarga = st.checkbox("Incluir marca de agua también cuando el cliente descargue la foto", value=alb.get("ma_en_descarga", True), disabled=not ma_activa)
 
             st.markdown("<hr style='margin: 20px 0;'>", unsafe_allow_html=True)
-            estado_pub = st.selectbox("Estado de Publicación", ["Borrador", "Publicado"], index=0 if alb.get("estado")=="Borrador" else 1)
+            estado_pub = st.selectbox("Estado de Publicación", ["Borrador", "Publicado"], index=0 if alb.get("estado") == "Borrador" else 1)
 
             if st.button("Guardar Diseño", type="primary", use_container_width=True):
                 alb["portada_estilo"] = sel_por
@@ -1717,7 +1762,7 @@ def mostrar_modulo_albumes():
 def main():
     inicializar_datos()
     params = st.query_params
-    
+
     if "galeria" in params and "token" in params:
         mostrar_vista_cliente(params["galeria"], params["token"])
         return
@@ -1782,7 +1827,6 @@ def main():
 
             st.markdown('<div class="main-title">CONFIGURACIÓN</div><div class="main-subtitle" style="margin-bottom: 20px;">Ajustes generales del estudio fotográfico.</div>', unsafe_allow_html=True)
 
-            # Cargar configuración guardada del usuario actual
             config_actual = cargar_json("configuracion.json")
             if not config_actual:
                 config_actual = {
@@ -1841,10 +1885,10 @@ def main():
                             st.markdown("<div style='width: 42px; height: 42px; background: rgba(212,184,177,0.25); border-radius: 50%; display: flex; align-items: center; justify-content: center;'><svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/><circle cx='12' cy='7' r='4'/></svg></div>", unsafe_allow_html=True)
                         with c_inf:
                             st.markdown(f"<div style='font-weight: 600; font-size: 14px;'>{st.session_state.get('nombre_usuario', 'Ana')}</div>", unsafe_allow_html=True)
-                            st.markdown(f"<div style='opacity: 0.7; font-size: 12px;'>{st.session_state.get('correo_usuario', 'admin@lueur.com')}</div>", unsafe_allow_html=True)
+                            st.markdown(f"<div style='opacity: 0.7; font-size: 12px;'>{st.session_state.get('correo_usuario', 'admin')}</div>", unsafe_allow_html=True)
 
                         st.write("")
-                        correo_actual = st.session_state.get("correo_usuario", "admin@lueur.com")
+                        correo_actual = st.session_state.get("correo_usuario", "admin")
                         nombre_p = st.text_input("Nombre", value=st.session_state.get("nombre_usuario", "Ana"))
                         correo_p = st.text_input("Usuario", value=correo_actual)
 
@@ -1854,11 +1898,10 @@ def main():
                             nuevo_correo = correo_p.strip()
 
                             if not nuevo_nombre or not nuevo_correo:
-                                st.error("El nombre y el correo no pueden quedar vacíos.")
+                                st.error("El nombre y el usuario no pueden quedar vacíos.")
                             elif nuevo_correo != correo_actual and any(u.get("correo") == nuevo_correo for u in usuarios_global):
-                                st.error("Ese correo ya pertenece a otra cuenta.")
+                                st.error("Ese usuario ya pertenece a otra cuenta.")
                             else:
-                                # Migrar archivos e imágenes si cambia el correo
                                 if nuevo_correo != correo_actual:
                                     old_pref = correo_actual.replace("@", "_").replace(".", "_")
                                     new_pref = nuevo_correo.replace("@", "_").replace(".", "_")
